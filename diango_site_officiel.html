@@ -1,0 +1,1288 @@
+<!DOCTYPE html>
+<html lang="fr" class="scroll-smooth">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>DIANGO (Demain) | Association Éducative à Galdamel Abdou, Gandiol</title>
+    <!-- Favicon de l'association -->
+    <link rel="icon" type="image/jpeg" href="logo-diango.jpg">
+    <!-- Tailwind CSS via CDN -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- Google Fonts: Fraunces & Plus Jakarta Sans -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,600;9..144,700&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <!-- Lucide Icons via CDN -->
+    <script src="https://unpkg.com/lucide@latest"></script>
+    <!-- Leaflet.js CSS (Carte interactive réelle du Sénégal & de Gandiol) -->
+    <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" crossorigin="" />
+
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    fontFamily: {
+                        sans: ['"Plus Jakarta Sans"', 'Inter', 'sans-serif'],
+                        serif: ['"Fraunces"', 'serif'],
+                    },
+                    colors: {
+                        lagune: {
+                            50: '#F0F7FA',
+                            100: '#DCECF2',
+                            500: '#146C94',
+                            600: '#0B4F6C',
+                            700: '#083B52',
+                            900: '#073447',
+                        },
+                        sable: {
+                            50: '#FAF5ED',
+                            100: '#EFE5D5',
+                            200: '#E5D6BE',
+                            300: '#D4BF9D',
+                        },
+                        ocre: {
+                            400: '#D6714B',
+                            500: '#C85A32',
+                            600: '#A84824',
+                        },
+                        espoir: {
+                            50: '#EDF5F0',
+                            500: '#3B8A52',
+                            600: '#2E6F40',
+                            700: '#225430',
+                        }
+                    }
+                }
+            }
+        }
+    </script>
+    <style>
+        .glass-nav {
+            background: rgba(250, 245, 237, 0.94);
+            backdrop-filter: blur(12px);
+            -webkit-backdrop-filter: blur(12px);
+        }
+        .bg-dots {
+            background-image: radial-gradient(rgba(11, 79, 108, 0.08) 1px, transparent 1px);
+            background-size: 26px 26px;
+        }
+        .donation-btn-active {
+            background-color: #0B4F6C !important;
+            color: #ffffff !important;
+            border-color: #0B4F6C !important;
+        }
+        .tab-active {
+            background-color: #ffffff;
+            color: #0B4F6C;
+            box-shadow: 0 2px 10px rgba(11, 79, 108, 0.1);
+        }
+        .payment-active {
+            border-color: #C85A32 !important;
+            background-color: #FDF3EE !important;
+        }
+        #diango-map {
+            height: 400px;
+            width: 100%;
+            z-index: 10;
+        }
+        .map-btn-active {
+            background-color: #0B4F6C !important;
+            color: #ffffff !important;
+            border-color: #0B4F6C !important;
+        }
+        /* Marqueur personnalisé pulsant pour Leaflet */
+        .custom-pulse-marker {
+            position: relative;
+            width: 22px;
+            height: 22px;
+        }
+        .custom-pulse-marker .dot {
+            width: 16px;
+            height: 16px;
+            background: #C85A32;
+            border: 3px solid #ffffff;
+            border-radius: 50%;
+            position: absolute;
+            top: 3px;
+            left: 3px;
+            box-shadow: 0 2px 8px rgba(7, 52, 71, 0.45);
+        }
+        .custom-pulse-marker .ring {
+            width: 34px;
+            height: 34px;
+            border-radius: 50%;
+            background: rgba(200, 90, 50, 0.4);
+            position: absolute;
+            top: -6px;
+            left: -6px;
+            animation: diango-ping 1.8s cubic-bezier(0, 0, 0.2, 1) infinite;
+        }
+        @keyframes diango-ping {
+            0% { transform: scale(0.5); opacity: 0.9; }
+            75%, 100% { transform: scale(1.7); opacity: 0; }
+        }
+    </style>
+</head>
+<body class="bg-sable-50 text-lagune-900 font-sans antialiased selection:bg-ocre-500 selection:text-white">
+
+    <!-- ==================== 1. NAVIGATION FIXE & ÉPURÉE ==================== -->
+    <header class="fixed top-0 left-0 right-0 z-50 glass-nav border-b border-sable-200 transition-all">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+            <div class="flex items-center justify-between h-20">
+                <!-- Logo -->
+                <a href="#accueil" class="flex items-center gap-3 group">
+                    <div class="relative w-11 h-11 shrink-0">
+                        <img src="logo-diango.jpg" alt="Logo DIANGO" class="w-11 h-11 rounded-full object-cover border border-[#EFE5D5] shadow-sm group-hover:scale-105 transition-transform" onerror="this.classList.add('hidden'); this.nextElementSibling.classList.remove('hidden'); this.nextElementSibling.classList.add('flex');">
+                        <div class="hidden w-11 h-11 rounded-full bg-gradient-to-br from-lagune-600 to-ocre-500 items-center justify-center text-white shadow-sm">
+                            <i data-lucide="book-open" class="w-5 h-5"></i>
+                        </div>
+                    </div>
+                    <div class="leading-tight">
+                        <span class="font-serif font-bold text-xl text-lagune-600 block tracking-tight">DIANGO</span>
+                        <span class="block w-full h-[1.5px] bg-ocre-500/70 rounded-full my-0.5"></span>
+                        <span class="text-[11px] font-semibold text-ocre-500 uppercase tracking-wider block">= Demain · en peulh</span>
+                    </div>
+                </a>
+
+                <!-- Liens Desktop -->
+                <nav class="hidden lg:flex items-center gap-7 text-sm font-medium text-lagune-900/80">
+                    <a href="#mission" class="hover:text-ocre-500 transition-colors">Mission</a>
+                    <a href="#notre-zone" class="hover:text-ocre-500 transition-colors">Notre Zone</a>
+                    <a href="#solutions" class="hover:text-ocre-500 transition-colors">Solutions</a>
+                    <a href="#vision-5ans" class="hover:text-ocre-500 transition-colors">Vision 5 ans</a>
+                    <a href="#gouvernance" class="hover:text-ocre-500 transition-colors">Gouvernance</a>
+                </nav>
+
+                <!-- CTA & Menu Mobile -->
+                <div class="flex items-center gap-3">
+                    <span class="hidden xl:inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full bg-sable-100 border border-sable-300 text-[11px] font-bold text-lagune-900 tracking-wide whitespace-nowrap">
+                        <span class="text-lagune-600">DIANGO</span>
+                        <span class="text-ocre-500">·</span>
+                        <span>Demain (peulh)</span>
+                    </span>
+                    <a href="#don" class="hidden sm:inline-flex items-center gap-2 bg-ocre-500 hover:bg-ocre-600 text-white text-sm font-semibold px-5 py-2.5 rounded-full shadow-sm hover:shadow-md transition-all">
+                        <i data-lucide="heart" class="w-4 h-4"></i>
+                        Faire un don
+                    </a>
+                    <button id="mobile-menu-btn" aria-label="Ouvrir le menu" class="lg:hidden p-2.5 rounded-xl text-lagune-600 hover:bg-sable-100 transition-colors">
+                        <i data-lucide="menu" class="w-6 h-6"></i>
+                    </button>
+                </div>
+            </div>
+        </div>
+
+        <!-- Menu Mobile -->
+        <div id="mobile-menu" class="hidden lg:hidden bg-sable-50 border-t border-sable-200 px-4 pt-3 pb-6 space-y-1.5 shadow-lg">
+            <a href="#mission" class="mobile-link block px-4 py-3 rounded-xl text-base font-medium text-lagune-900 hover:bg-sable-100">Mission</a>
+            <a href="#notre-zone" class="mobile-link block px-4 py-3 rounded-xl text-base font-medium text-lagune-900 hover:bg-sable-100">Notre Zone</a>
+            <a href="#solutions" class="mobile-link block px-4 py-3 rounded-xl text-base font-medium text-lagune-900 hover:bg-sable-100">Solutions</a>
+            <a href="#vision-5ans" class="mobile-link block px-4 py-3 rounded-xl text-base font-medium text-lagune-900 hover:bg-sable-100">Vision 5 ans</a>
+            <a href="#gouvernance" class="mobile-link block px-4 py-3 rounded-xl text-base font-medium text-lagune-900 hover:bg-sable-100">Gouvernance</a>
+            <a href="#contact" class="mobile-link block px-4 py-3 rounded-xl text-base font-medium text-lagune-900 hover:bg-sable-100">Contact</a>
+            <div class="pt-3">
+                <a href="#don" class="mobile-link w-full inline-flex justify-center items-center gap-2 bg-ocre-500 text-white font-semibold px-5 py-3.5 rounded-full shadow-sm">
+                    <i data-lucide="heart" class="w-4 h-4"></i>
+                    Faire un don
+                </a>
+            </div>
+        </div>
+    </header>
+
+    <main>
+        <!-- ==================== 2. HERO IMMERSIF ==================== -->
+        <section id="accueil" class="relative pt-32 pb-20 lg:pt-40 lg:pb-24 overflow-hidden bg-dots">
+            <div class="absolute top-0 right-0 -translate-y-1/4 translate-x-1/4 w-[480px] h-[480px] bg-lagune-100/80 rounded-full blur-3xl pointer-events-none"></div>
+            <div class="absolute bottom-0 left-0 translate-y-1/4 -translate-x-1/4 w-[420px] h-[420px] bg-sable-200/80 rounded-full blur-3xl pointer-events-none"></div>
+
+            <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 relative">
+                <div class="max-w-4xl mx-auto text-center space-y-7">
+                    <div class="inline-flex items-center gap-2 px-4 py-1.5 rounded-full bg-sable-100 border border-sable-300 text-lagune-600 text-xs sm:text-sm font-semibold">
+                        <span class="w-2 h-2 rounded-full bg-espoir-600 animate-pulse"></span>
+                        Galdamel Abdou • Commune de Thieppe • Gandiol, Saint-Louis
+                    </div>
+
+                    <h1 class="font-serif text-4xl sm:text-5xl lg:text-6xl font-bold text-lagune-900 leading-[1.12] tracking-tight">
+                        L’endroit où l’on naît ne doit pas définir <span class="text-lagune-600">l’avenir</span> auquel on a droit.
+                    </h1>
+
+                    <p class="text-lg sm:text-xl text-lagune-900/75 leading-relaxed max-w-3xl mx-auto">
+                        <strong>DIANGO</strong> (« Demain ») agit à <strong>Galdamel Abdou</strong> pour la continuité scolaire et l’émancipation de <strong>tous les enfants et adolescents</strong>, avec une attention particulière portée aux <strong>jeunes filles</strong> et aux <strong>enfants vivant en situation de handicap</strong>.
+                    </p>
+
+                    <div class="flex flex-col sm:flex-row justify-center gap-4 pt-2">
+                        <a href="#solutions" class="inline-flex justify-center items-center gap-2.5 bg-lagune-600 hover:bg-lagune-700 text-white font-semibold px-7 py-4 rounded-full shadow-lg shadow-lagune-600/20 hover:-translate-y-0.5 transition-all">
+                            Découvrir nos solutions
+                            <i data-lucide="arrow-down" class="w-4 h-4"></i>
+                        </a>
+                        <a href="#don" class="inline-flex justify-center items-center gap-2 bg-ocre-500 hover:bg-ocre-600 text-white font-semibold px-7 py-4 rounded-full shadow-lg shadow-ocre-500/20 hover:-translate-y-0.5 transition-all">
+                            <i data-lucide="heart-handshake" class="w-5 h-5"></i>
+                            Soutenir DIANGO
+                        </a>
+                    </div>
+
+                    <!-- Chiffres clés -->
+                    <div class="grid grid-cols-1 sm:grid-cols-3 gap-4 max-w-3xl mx-auto pt-8">
+                        <div class="bg-white rounded-2xl p-5 border border-sable-200 shadow-sm">
+                            <p class="font-serif text-3xl font-bold text-ocre-500">+14 km</p>
+                            <p class="text-xs sm:text-sm font-medium text-lagune-900/70 mt-1">Pour rejoindre le secondaire sans transport adapté</p>
+                        </div>
+                        <div class="bg-white rounded-2xl p-5 border border-sable-200 shadow-sm">
+                            <p class="font-serif text-3xl font-bold text-lagune-600">3 piliers</p>
+                            <p class="text-xs sm:text-sm font-medium text-lagune-900/70 mt-1">Logistique, Inclusion & Jeunes, Culture & Numérique</p>
+                        </div>
+                        <div class="bg-white rounded-2xl p-5 border border-sable-200 shadow-sm">
+                            <p class="font-serif text-3xl font-bold text-espoir-600">5 ans</p>
+                            <p class="text-xs sm:text-sm font-medium text-lagune-900/70 mt-1">Feuille de route : Éducation, Santé & Environnement</p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- ==================== 3. IDENTITÉ, MISSION & VISION ==================== -->
+        <section id="mission" class="py-20 bg-white border-t border-sable-200">
+            <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+                <div class="grid lg:grid-cols-12 gap-10 items-center">
+                    <div class="lg:col-span-6 space-y-5">
+                        <span class="text-xs font-bold uppercase tracking-widest text-ocre-500">Identité & Raison d’être</span>
+                        <h2 class="font-serif text-3xl sm:text-4xl font-bold text-lagune-900">
+                            Association pour la Valorisation de l’Éducation et les Initiatives d’Avenir
+                        </h2>
+                        <p class="text-base text-lagune-900/75 leading-relaxed">
+                            Basée au cœur du village de <strong>Galdamel Abdou</strong>, <strong>DIANGO</strong> est une association de développement local à but non lucratif qui agit sur l’ensemble de la zone de <strong>Gandiol</strong> pour un droit fondamental : la continuité scolaire et l’émancipation des jeunes en milieu rural, en incluant tous les enfants, les jeunes filles et les enfants vivant en situation de handicap.
+                        </p>
+                        <p class="text-base text-lagune-900/75 leading-relaxed">
+                            Notre mission est de bâtir des passerelles durables permettant à chaque élève de franchir le cap décisif de l’école élémentaire vers le secondaire (collège et lycée) et d’aller au bout de son potentiel.
+                        </p>
+                    </div>
+
+                    <div class="lg:col-span-6 bg-lagune-600 text-white rounded-3xl p-8 sm:p-10 shadow-xl space-y-5 relative overflow-hidden">
+                        <div class="absolute -right-10 -bottom-10 w-48 h-48 rounded-full bg-white/10 blur-2xl"></div>
+                        <span class="inline-flex items-center gap-2 text-xs font-bold uppercase tracking-widest text-sable-100">
+                            <i data-lucide="compass" class="w-4 h-4"></i>
+                            Notre Vision
+                        </span>
+                        <blockquote class="font-serif text-xl sm:text-2xl leading-relaxed font-semibold">
+                            « Un Galdamel Abdou où aucun enfant ne renonce à apprendre à cause de l’endroit où il est né, et où chaque jeune — fille, garçon ou enfant en situation de handicap — a les moyens de choisir son avenir. Être à l’ère technologique afin d’offrir à un enfant né dans un village sans électricité les mêmes opportunités que s’il était dans la meilleure école du pays et ailleurs. »
+                        </blockquote>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- ==================== 4. LES 5 FREINS MAJEURS ==================== -->
+        <section id="constat" class="py-20 bg-sable-100 border-y border-sable-200">
+            <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+                <div class="max-w-3xl mx-auto text-center space-y-4 mb-14">
+                    <span class="text-xs font-bold uppercase tracking-widest text-ocre-500">Diagnostic Terrain</span>
+                    <h2 class="font-serif text-3xl sm:text-4xl font-bold text-lagune-900">
+                        Les 5 Freins Majeurs à la Scolarisation
+                    </h2>
+                    <p class="text-sm sm:text-base text-lagune-900/75">
+                        Dans les villages reculés de Galdamel Abdou, la rupture scolaire après l’école élémentaire résulte de cinq facteurs cumulés.
+                    </p>
+                </div>
+
+                <div class="grid sm:grid-cols-2 lg:grid-cols-3 gap-6">
+                    <div class="bg-white rounded-3xl p-6 border border-sable-200 shadow-sm space-y-3">
+                        <span class="inline-flex items-center justify-center w-9 h-9 rounded-xl bg-lagune-50 text-lagune-600 font-bold text-sm">01</span>
+                        <h3 class="font-serif text-lg font-bold text-lagune-900">Éloignement géographique & logistique</h3>
+                        <p class="text-sm text-lagune-900/70 leading-relaxed">
+                            Des distances dépassant <strong>14 km</strong> pour rejoindre le collège ou le lycée, sans transport adapté pour les enfants, les jeunes filles et les élèves en situation de handicap.
+                        </p>
+                    </div>
+
+                    <div class="bg-white rounded-3xl p-6 border border-sable-200 shadow-sm space-y-3">
+                        <span class="inline-flex items-center justify-center w-9 h-9 rounded-xl bg-ocre-500/10 text-ocre-500 font-bold text-sm">02</span>
+                        <h3 class="font-serif text-lg font-bold text-lagune-900">Précarité socio-économique et familiale</h3>
+                        <p class="text-sm text-lagune-900/70 leading-relaxed">
+                            Des foyers fragilisés où les ressources financières manquent pour couvrir les fournitures, les déplacements quotidiens et les frais de poursuite d’études.
+                        </p>
+                    </div>
+
+                    <div class="bg-white rounded-3xl p-6 border border-sable-200 shadow-sm space-y-3">
+                        <span class="inline-flex items-center justify-center w-9 h-9 rounded-xl bg-sable-200 text-lagune-900 font-bold text-sm">03</span>
+                        <h3 class="font-serif text-lg font-bold text-lagune-900">Pesanteurs et attentes sociales</h3>
+                        <p class="text-sm text-lagune-900/70 leading-relaxed">
+                            Des pressions économiques et sociales ainsi que des responsabilités familiales anticipées qui favorisent parfois des transitions de vie trop tôt au détriment de la scolarité.
+                        </p>
+                    </div>
+
+                    <div class="bg-white rounded-3xl p-6 border border-sable-200 shadow-sm space-y-3">
+                        <span class="inline-flex items-center justify-center w-9 h-9 rounded-xl bg-espoir-50 text-espoir-600 font-bold text-sm">04</span>
+                        <h3 class="font-serif text-lg font-bold text-lagune-900">Manque de modèles & fracture de confiance</h3>
+                        <p class="text-sm text-lagune-900/70 leading-relaxed">
+                            Absence de modèles de réussite visibles localement et réticence de certains parents inquiets que l’éloignement scolaire ne transforme la mentalité de leurs enfants.
+                        </p>
+                    </div>
+
+                    <div class="bg-white rounded-3xl p-6 border border-sable-200 shadow-sm sm:col-span-2 lg:col-span-2 flex items-center">
+                        <div class="flex items-start gap-4">
+                            <span class="inline-flex items-center justify-center w-9 h-9 rounded-xl bg-lagune-600 text-white font-bold text-sm shrink-0">05</span>
+                            <div>
+                                <h3 class="font-serif text-lg font-bold text-lagune-900 mb-1">Exclusion des publics vulnérables (handicap)</h3>
+                                <p class="text-sm text-lagune-900/70 leading-relaxed">
+                                    Les enfants vivant avec un handicap font face à des obstacles supplémentaires d’accessibilité, de matériel adapté et d’intégration scolaire au sein de la zone.
+                                </p>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- ==================== 5. NOTRE ZONE & CARTE INTERACTIVE LEAFLET ==================== -->
+        <section id="notre-zone" class="py-20 bg-white border-b border-sable-200">
+            <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+                <div class="max-w-3xl mx-auto text-center space-y-4 mb-12">
+                    <span class="text-xs font-bold uppercase tracking-widest text-ocre-500">Ancrage Territorial</span>
+                    <h2 class="font-serif text-3xl sm:text-4xl font-bold text-lagune-900">
+                        Notre Zone : Galdamel Abdou, au cœur du Gandiol
+                    </h2>
+                    <p class="text-base text-lagune-900/75">
+                        Explorez la carte interactive du Sénégal pour situer la région de Saint-Louis, la zone de Gandiol et l’emplacement précis de notre village d’intervention.
+                    </p>
+                </div>
+
+                <!-- Carte interactive complète Leaflet + Fiche du Village -->
+                <div class="grid lg:grid-cols-12 gap-8 lg:gap-10 items-start mb-14">
+                    <!-- Conteneur Carte Leaflet -->
+                    <div class="lg:col-span-7 bg-lagune-50 rounded-3xl p-4 sm:p-5 border border-lagune-100 shadow-sm space-y-4">
+                        <div class="flex flex-wrap items-center justify-between gap-2">
+                            <div class="flex flex-wrap items-center gap-2">
+                                <button type="button" id="btn-view-senegal" class="map-btn-active text-xs font-semibold px-3.5 py-2 rounded-full border border-lagune-100 bg-white text-lagune-900 transition-all">
+                                    Vue Sénégal
+                                </button>
+                                <button type="button" id="btn-view-gandiol" class="text-xs font-semibold px-3.5 py-2 rounded-full border border-lagune-100 bg-white text-lagune-900 hover:border-ocre-500 transition-all">
+                                    Zoom Galdamel Abdou / Gandiol
+                                </button>
+                            </div>
+                            <button type="button" id="btn-toggle-satellite" class="inline-flex items-center gap-1.5 text-xs font-semibold px-3.5 py-2 rounded-full border border-sable-300 bg-white text-lagune-900 hover:bg-sable-100 transition-all">
+                                <i data-lucide="layers" class="w-3.5 h-3.5"></i>
+                                <span>Vue Satellite</span>
+                            </button>
+                        </div>
+
+                        <div class="rounded-2xl overflow-hidden border border-sable-200 shadow-inner">
+                            <div id="diango-map" aria-label="Carte interactive du Sénégal localisant Galdamel Abdou dans le Gandiol"></div>
+                        </div>
+
+                        <p class="text-[11px] text-lagune-900/60 flex items-center gap-1.5">
+                            <i data-lucide="info" class="w-3.5 h-3.5 shrink-0"></i>
+                            Cliquez sur le repère orange clignotant pour afficher la fiche de la zone d’intervention DIANGO.
+                        </p>
+                    </div>
+
+                    <!-- Fiche du Village -->
+                    <div id="village-info" class="lg:col-span-5 space-y-5">
+                        <div>
+                            <span class="text-xs font-bold uppercase tracking-wider text-lagune-600">Fiche du Village</span>
+                            <h3 class="font-serif text-2xl sm:text-3xl font-bold text-lagune-900 mt-1">
+                                Galdamel Abdou en repères
+                            </h3>
+                            <p class="text-xs text-lagune-900/65 mt-2">
+                                Indicateurs prêts à être mis à jour dès la finalisation du recensement pilote de terrain par le bureau exécutif.
+                            </p>
+                        </div>
+
+                        <div class="grid sm:grid-cols-2 lg:grid-cols-1 gap-3.5">
+                            <div class="bg-sable-50 rounded-2xl p-4 border border-sable-200 flex items-center gap-4">
+                                <div class="w-11 h-11 rounded-xl bg-lagune-100 text-lagune-600 flex items-center justify-center shrink-0">
+                                    <i data-lucide="maximize-2" class="w-5 h-5"></i>
+                                </div>
+                                <div>
+                                    <p class="text-[11px] font-bold uppercase tracking-wider text-lagune-900/55">Superficie</p>
+                                    <p class="font-serif text-lg font-bold text-lagune-900">En cours de relevé</p>
+                                    <p class="text-[11px] text-lagune-900/60">Commune de Thieppe</p>
+                                </div>
+                            </div>
+
+                            <div class="bg-sable-50 rounded-2xl p-4 border border-sable-200 flex items-center gap-4">
+                                <div class="w-11 h-11 rounded-xl bg-espoir-50 text-espoir-600 flex items-center justify-center shrink-0">
+                                    <i data-lucide="users" class="w-5 h-5"></i>
+                                </div>
+                                <div>
+                                    <p class="text-[11px] font-bold uppercase tracking-wider text-lagune-900/55">Nombre d’habitants</p>
+                                    <p class="font-serif text-lg font-bold text-lagune-900">Recensement pilote</p>
+                                    <p class="text-[11px] text-lagune-900/60">Tous les enfants, jeunes filles & enfants handicapés</p>
+                                </div>
+                            </div>
+
+                            <div class="bg-sable-50 rounded-2xl p-4 border border-sable-200 flex items-center gap-4">
+                                <div class="w-11 h-11 rounded-xl bg-ocre-500/10 text-ocre-500 flex items-center justify-center shrink-0">
+                                    <i data-lucide="route" class="w-5 h-5"></i>
+                                </div>
+                                <div>
+                                    <p class="text-[11px] font-bold uppercase tracking-wider text-lagune-900/55">Distance collège / lycée</p>
+                                    <p class="font-serif text-lg font-bold text-lagune-900">&gt; 14 km</p>
+                                    <p class="text-[11px] text-lagune-900/60">Nécessité d’un bus de ramassage scolaire</p>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Galerie des structures scolaires -->
+                <div class="mb-14">
+                    <div class="flex flex-col sm:flex-row sm:items-end justify-between gap-4 mb-6">
+                        <div>
+                            <span class="text-xs font-bold uppercase tracking-wider text-ocre-500">Structures Éducatives</span>
+                            <h3 class="font-serif text-2xl font-bold text-lagune-900">Aperçu des espaces scolaires de la zone</h3>
+                        </div>
+                        <span class="text-xs text-lagune-900/60">Visuels illustratifs — remplaçables par vos photos de terrain</span>
+                    </div>
+
+                    <!-- Schéma visuel : Sur place (0 km) ---> Rupture géographique (14 km) ---> Collège & Lycée (14 km) -->
+                    <div class="flex flex-col lg:flex-row items-stretch lg:items-center gap-0">
+                        <!-- 1. École élémentaire (SUR PLACE à Galdamel Abdou) -->
+                        <figure class="lg:flex-1 bg-sable-50 rounded-3xl overflow-hidden border-2 border-espoir-600/30 shadow-sm group flex flex-col">
+                            <div class="relative h-48 overflow-hidden bg-sable-200">
+                                <img src="https://placehold.co/600x400/2E6F40/FAF5ED?text=Ecole+Elementaire+Galdamel+Abdou" alt="École élémentaire locale à Galdamel Abdou" class="w-full h-full object-cover group-hover:scale-105 transition-transform duration-300">
+                                <span class="absolute top-3 left-3 inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full bg-espoir-600 text-white text-[11px] font-bold shadow-md">
+                                    <i data-lucide="map-pin" class="w-3.5 h-3.5"></i>
+                                    Sur place • 0 km — Zone d’intervention
+                                </span>
+                            </div>
+                            <figcaption class="p-5 flex-1">
+                                <h4 class="font-serif font-bold text-lagune-900 text-lg">École élémentaire</h4>
+                                <p class="text-xs text-lagune-900/75 mt-1.5 leading-relaxed">
+                                    Située directement au cœur du village de <strong>Galdamel Abdou</strong> : première étape de la scolarité avant le cap décisif du passage en 6e.
+                                </p>
+                            </figcaption>
+                        </figure>
+
+                        <!-- 2. Connecteur visuel : Rupture géographique de 14 km -->
+                        <div class="flex flex-col lg:flex-row items-center justify-center py-4 lg:py-0 lg:px-4 shrink-0" aria-label="14 km à parcourir sans solution alternative, cause de la rupture scolaire">
+                            <!-- Ligne pointillée verticale (mobile) / horizontale (desktop) -->
+                            <div class="h-8 w-0 border-l-2 border-dashed border-ocre-500 lg:h-0 lg:w-10 lg:border-l-0 lg:border-t-2"></div>
+
+                            <!-- Badge central 14 km -->
+                            <div class="flex items-center gap-2.5 px-4 py-3 rounded-2xl bg-ocre-500/10 border-2 border-dashed border-ocre-500 text-ocre-600 shadow-sm text-center my-1 lg:my-0 max-w-[260px]">
+                                <i data-lucide="footprints" class="w-4 h-4 shrink-0"></i>
+                                <div class="leading-snug">
+                                    <span class="block text-xs font-bold uppercase tracking-wide whitespace-nowrap">14 km à parcourir</span>
+                                    <span class="block text-[10px] font-semibold text-ocre-600 mt-0.5">Sans solution alternative</span>
+                                    <span class="block text-[10px] font-medium text-ocre-500">C’est cela qui crée la rupture scolaire</span>
+                                </div>
+                                <i data-lucide="arrow-down" class="w-4 h-4 lg:hidden shrink-0"></i>
+                                <i data-lucide="arrow-right" class="w-4 h-4 hidden lg:inline shrink-0"></i>
+                            </div>
+
+                            <!-- Ligne pointillée verticale (mobile) / horizontale (desktop) -->
+                            <div class="h-8 w-0 border-l-2 border-dashed border-ocre-500 lg:h-0 lg:w-10 lg:border-l-0 lg:border-t-2"></div>
+                        </div>
+
+                        <!-- 3. Collège & Lycée (HORS DU VILLAGE à 14 km) -->
+                        <figure class="lg:flex-1 bg-sable-50 rounded-3xl overflow-hidden border-2 border-ocre-500/40 shadow-sm group flex flex-col">
+                            <div class="relative h-48 overflow-hidden bg-sable-200">
+                                <img src="https://placehold.co/600x400/C85A32/FAF5ED?text=College+%2F+Lycee+(14+km)" alt="Collège et lycée de rattachement situés à 14 km" class="w-full h-full object-cover group-hover:scale-105 transition-transform duration-300">
+                                <span class="absolute top-3 left-3 inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full bg-ocre-500 text-white text-[11px] font-bold shadow-md">
+                                    <i data-lucide="route" class="w-3.5 h-3.5"></i>
+                                    À 14 km du village — Collège & Lycée
+                                </span>
+                            </div>
+                            <figcaption class="p-5 flex-1">
+                                <h4 class="font-serif font-bold text-lagune-900 text-lg">Collège & Lycée de rattachement</h4>
+                                <p class="text-xs text-lagune-900/75 mt-1.5 leading-relaxed">
+                                    Situés <strong>hors du village, à plus de 14 km</strong> : c’est tout l’enjeu du bus de ramassage scolaire sécurisé pour tous les enfants, les jeunes filles et les enfants en situation de handicap.
+                                </p>
+                            </figcaption>
+                        </figure>
+                    </div>
+
+                    <!-- Espace d'étude communautaire (complément local) -->
+                    <div class="mt-6">
+                        <figure class="bg-sable-50 rounded-3xl overflow-hidden border border-sable-200 shadow-sm group grid sm:grid-cols-12 items-center">
+                            <div class="sm:col-span-4 h-40 sm:h-full overflow-hidden bg-sable-200">
+                                <img src="https://placehold.co/600x400/0B4F6C/FAF5ED?text=Espace+d%27Etude+Communautaire" alt="Espace d'étude communautaire à Galdamel Abdou" class="w-full h-full object-cover group-hover:scale-105 transition-transform duration-300">
+                            </div>
+                            <figcaption class="sm:col-span-8 p-5 sm:p-6">
+                                <span class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-lagune-50 text-lagune-600 text-[11px] font-bold mb-2">
+                                    <i data-lucide="home" class="w-3 h-3"></i>
+                                    Au village • Accompagnement local
+                                </span>
+                                <h4 class="font-serif font-bold text-lagune-900 text-lg">Espace d’étude communautaire</h4>
+                                <p class="text-xs sm:text-sm text-lagune-900/75 mt-1 leading-relaxed">
+                                    Soutien scolaire, échanges culturels et atelier d’inclusion numérique pour accompagner les élèves de Galdamel Abdou tout au long de leur parcours.
+                                </p>
+                            </figcaption>
+                        </figure>
+                    </div>
+                </div>
+
+                <!-- 3 Cartes Piliers CLIQUABLES -->
+                <div class="pt-2">
+                    <p class="text-center text-xs font-bold uppercase tracking-widest text-lagune-900/60 mb-5">
+                        Cliquez sur un pilier pour accéder directement à la solution correspondante
+                    </p>
+                    <div class="grid md:grid-cols-3 gap-5">
+                        <a href="#pilier-1" class="group flex items-center justify-between gap-4 p-5 rounded-2xl bg-lagune-50 hover:bg-lagune-600 border border-lagune-100 hover:border-lagune-600 transition-all">
+                            <div class="flex items-center gap-3.5">
+                                <div class="w-11 h-11 rounded-xl bg-lagune-600 group-hover:bg-white text-white group-hover:text-lagune-600 flex items-center justify-center shrink-0 transition-colors">
+                                    <i data-lucide="bus" class="w-5 h-5"></i>
+                                </div>
+                                <div>
+                                    <span class="block text-[11px] font-bold uppercase tracking-wider text-lagune-600 group-hover:text-lagune-100">Pilier 01</span>
+                                    <span class="font-serif font-bold text-lagune-900 group-hover:text-white">Accessibilité & Logistique</span>
+                                </div>
+                            </div>
+                            <i data-lucide="arrow-down-right" class="w-5 h-5 text-lagune-600 group-hover:text-white shrink-0"></i>
+                        </a>
+
+                        <a href="#pilier-2" class="group flex items-center justify-between gap-4 p-5 rounded-2xl bg-sable-100 hover:bg-ocre-500 border border-sable-200 hover:border-ocre-500 transition-all">
+                            <div class="flex items-center gap-3.5">
+                                <div class="w-11 h-11 rounded-xl bg-ocre-500 group-hover:bg-white text-white group-hover:text-ocre-500 flex items-center justify-center shrink-0 transition-colors">
+                                    <i data-lucide="sparkles" class="w-5 h-5"></i>
+                                </div>
+                                <div>
+                                    <span class="block text-[11px] font-bold uppercase tracking-wider text-ocre-500 group-hover:text-sable-100">Pilier 02</span>
+                                    <span class="font-serif font-bold text-lagune-900 group-hover:text-white">Protection & Mobilisation</span>
+                                </div>
+                            </div>
+                            <i data-lucide="arrow-down-right" class="w-5 h-5 text-ocre-500 group-hover:text-white shrink-0"></i>
+                        </a>
+
+                        <a href="#pilier-3" class="group flex items-center justify-between gap-4 p-5 rounded-2xl bg-espoir-50 hover:bg-espoir-600 border border-espoir-600/20 hover:border-espoir-600 transition-all">
+                            <div class="flex items-center gap-3.5">
+                                <div class="w-11 h-11 rounded-xl bg-espoir-600 group-hover:bg-white text-white group-hover:text-espoir-600 flex items-center justify-center shrink-0 transition-colors">
+                                    <i data-lucide="laptop" class="w-5 h-5"></i>
+                                </div>
+                                <div>
+                                    <span class="block text-[11px] font-bold uppercase tracking-wider text-espoir-600 group-hover:text-espoir-50">Pilier 03</span>
+                                    <span class="font-serif font-bold text-lagune-900 group-hover:text-white">Culture, Handicap & Tech</span>
+                                </div>
+                            </div>
+                            <i data-lucide="arrow-down-right" class="w-5 h-5 text-espoir-600 group-hover:text-white shrink-0"></i>
+                        </a>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- ==================== 6. NOS SOLUTIONS & 3 PILIERS D'ACTION ==================== -->
+        <section id="solutions" class="py-20 lg:py-24 bg-sable-50">
+            <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 space-y-12">
+                <div class="max-w-3xl mx-auto text-center space-y-4">
+                    <span class="text-xs font-bold uppercase tracking-widest text-lagune-600">Nos Solutions Concrètes</span>
+                    <h2 class="font-serif text-3xl sm:text-4xl font-bold text-lagune-900">
+                        Nos 3 Piliers d’Action à Galdamel Abdou
+                    </h2>
+                    <p class="text-sm sm:text-base text-lagune-900/75">
+                        Une approche globale et inclusive pensée pour tous les enfants et adolescents, les jeunes filles et les enfants vivant en situation de handicap.
+                    </p>
+                </div>
+
+                <!-- PILIER 1 -->
+                <article id="pilier-1" class="scroll-mt-28 bg-white rounded-3xl p-8 lg:p-10 border border-sable-200 shadow-sm">
+                    <div class="grid lg:grid-cols-12 gap-8 items-center">
+                        <div class="lg:col-span-7 space-y-4">
+                            <span class="inline-block text-xs font-bold px-3 py-1 rounded-full bg-lagune-50 text-lagune-600">Pilier 01 • Logistique</span>
+                            <h3 class="font-serif text-2xl sm:text-3xl font-bold text-lagune-900">
+                                Accessibilité & Continuité Scolaire
+                            </h3>
+                            <p class="text-sm sm:text-base text-lagune-900/75 leading-relaxed">
+                                Pour lever durablement l’obstacle de la distance entre l’école élémentaire et le secondaire, nous mettons en œuvre des solutions de mobilité et de proximité pédagogique.
+                            </p>
+                            <ul class="space-y-3 text-sm text-lagune-900/80 pt-2">
+                                <li class="flex items-start gap-2.5"><i data-lucide="check-circle-2" class="w-4 h-4 text-lagune-600 shrink-0 mt-0.5"></i><span><strong>Transport scolaire sécurisé :</strong> liaison régulière entre les villages enclavés et les collèges/lycées pour tous les élèves, jeunes filles et enfants en situation de handicap.</span></li>
+                                <li class="flex items-start gap-2.5"><i data-lucide="check-circle-2" class="w-4 h-4 text-lagune-600 shrink-0 mt-0.5"></i><span><strong>Mobilité des enseignants (2e solution) :</strong> étude d’un dispositif permettant de faire déplacer les professeurs vers les villages reculés afin de rapprocher l’école des élèves.</span></li>
+                                <li class="flex items-start gap-2.5"><i data-lucide="check-circle-2" class="w-4 h-4 text-lagune-600 shrink-0 mt-0.5"></i><span><strong>Diagnostic de terrain :</strong> collecte de données précises sur la scolarisation et les besoins de mobilité pour calibrer chaque intervention.</span></li>
+                            </ul>
+                        </div>
+
+                        <!-- Exemple concret : Bus de ramassage scolaire -->
+                        <div class="lg:col-span-5 bg-gradient-to-br from-lagune-600 to-lagune-900 text-white rounded-3xl p-6 sm:p-7 space-y-4 shadow-md">
+                            <div class="flex items-center gap-3">
+                                <div class="w-11 h-11 rounded-2xl bg-white/15 flex items-center justify-center shrink-0">
+                                    <i data-lucide="bus" class="w-6 h-6 text-sable-100"></i>
+                                </div>
+                                <div>
+                                    <span class="text-[11px] font-bold uppercase tracking-wider text-sable-200">Exemple concret</span>
+                                    <h4 class="font-serif text-xl font-bold">Le Bus de Ramassage Scolaire</h4>
+                                </div>
+                            </div>
+                            <p class="text-sm text-white/85 leading-relaxed">
+                                Déployer un <strong>bus de ramassage scolaire</strong> reliant les villages enclavés aux collèges et lycées environnants, afin d’<strong>éviter à tous les enfants — élèves, jeunes filles et enfants en situation de handicap — de marcher plus de 14 km chaque jour</strong>.
+                            </p>
+                            <div class="pt-1">
+                                <a href="#don" class="inline-flex items-center gap-2 text-xs font-bold bg-ocre-500 hover:bg-ocre-600 text-white px-4 py-2.5 rounded-full transition-colors">
+                                    Soutenir le Bus Scolaire
+                                    <i data-lucide="arrow-right" class="w-3.5 h-3.5"></i>
+                                </a>
+                            </div>
+                        </div>
+                    </div>
+                </article>
+
+                <!-- PILIER 2 -->
+                <article id="pilier-2" class="scroll-mt-28 bg-white rounded-3xl p-8 lg:p-10 border border-sable-200 shadow-sm">
+                    <div class="grid lg:grid-cols-12 gap-8 items-center">
+                        <div class="lg:col-span-7 space-y-4">
+                            <span class="inline-block text-xs font-bold px-3 py-1 rounded-full bg-ocre-500/10 text-ocre-500">Pilier 02 • Communauté</span>
+                            <h3 class="font-serif text-2xl sm:text-3xl font-bold text-lagune-900">
+                                Protection, Égalité & Mobilisation Communautaire
+                            </h3>
+                            <p class="text-sm sm:text-base text-lagune-900/75 leading-relaxed">
+                                Mobiliser toute la communauté autour d’un objectif partagé : offrir à chaque enfant, jeune fille et enfant vivant en situation de handicap la possibilité de poursuivre sereinement son parcours scolaire.
+                            </p>
+                            <ul class="space-y-3 text-sm text-lagune-900/80 pt-2">
+                                <li class="flex items-start gap-2.5"><i data-lucide="check-circle-2" class="w-4 h-4 text-ocre-500 shrink-0 mt-0.5"></i><span><strong>Dialogue respectueux avec les familles :</strong> échanges communautaires face aux attentes sociales et responsabilités familiales anticipées.</span></li>
+                                <li class="flex items-start gap-2.5"><i data-lucide="check-circle-2" class="w-4 h-4 text-ocre-500 shrink-0 mt-0.5"></i><span><strong>Sensibilisation sur le rôle citoyen des jeunes :</strong> préparer l’ensemble de la jeunesse à ses responsabilités citoyennes de demain.</span></li>
+                                <li class="flex items-start gap-2.5"><i data-lucide="check-circle-2" class="w-4 h-4 text-ocre-500 shrink-0 mt-0.5"></i><span><strong>Mentorat, bourses et orientation :</strong> perspectives scolaires et professionnelles concrètes pour tous les enfants, les jeunes filles et les enfants en situation de handicap.</span></li>
+                            </ul>
+                        </div>
+                        <div class="lg:col-span-5 bg-sable-100 rounded-3xl p-6 sm:p-7 border border-sable-200 space-y-3">
+                            <div class="w-11 h-11 rounded-2xl bg-ocre-500 text-white flex items-center justify-center mb-2">
+                                <i data-lucide="sparkles" class="w-5 h-5"></i>
+                            </div>
+                            <h4 class="font-serif text-xl font-bold text-lagune-900">Des modèles de réussite visibles</h4>
+                            <p class="text-sm text-lagune-900/75 leading-relaxed">
+                                En valorisant des parcours inspirants issus de Saint-Louis et de Gandiol, DIANGO renforce la confiance des familles et encourage tous les jeunes à croire en leur potentiel.
+                            </p>
+                        </div>
+                    </div>
+                </article>
+
+                <!-- PILIER 3 -->
+                <article id="pilier-3" class="scroll-mt-28 bg-white rounded-3xl p-8 lg:p-10 border border-sable-200 shadow-sm">
+                    <div class="grid lg:grid-cols-12 gap-8 items-center">
+                        <div class="lg:col-span-7 space-y-4">
+                            <span class="inline-block text-xs font-bold px-3 py-1 rounded-full bg-espoir-50 text-espoir-600">Pilier 03 • Avenir & Inclusion</span>
+                            <h3 class="font-serif text-2xl sm:text-3xl font-bold text-lagune-900">
+                                Éducation Culturelle, Handicap & Inclusion Numérique
+                            </h3>
+                            <p class="text-sm sm:text-base text-lagune-900/75 leading-relaxed">
+                                Ancrer la jeunesse dans ses racines culturelles tout en garantissant l’inclusion des enfants en situation de handicap et l’accès aux nouvelles technologies.
+                            </p>
+                            <ul class="space-y-3.5 text-sm text-lagune-900/80 pt-2">
+                                <li class="flex items-start gap-2.5">
+                                    <i data-lucide="check-circle-2" class="w-4 h-4 text-espoir-600 shrink-0 mt-0.5"></i>
+                                    <span><strong>Éducation culturelle et ancrage dans les valeurs locales :</strong> apprendre à se connaître, cultiver le respect des familles et des fondations culturelles de la nation.</span>
+                                </li>
+                                <li class="flex items-start gap-2.5">
+                                    <i data-lucide="check-circle-2" class="w-4 h-4 text-espoir-600 shrink-0 mt-0.5"></i>
+                                    <span><strong>Inclusion et accompagnement spécifique des enfants vivant en situation de handicap :</strong> appui pédagogique, sensibilisation et prise en charge adaptée.</span>
+                                </li>
+                                <li class="flex items-start gap-2.5">
+                                    <i data-lucide="check-circle-2" class="w-4 h-4 text-espoir-600 shrink-0 mt-0.5"></i>
+                                    <span><strong>Inclusion dans les nouvelles technologies :</strong> intervention de spécialistes du numérique et déploiement d’un large programme <strong>« 1 enfant, 1 ordinateur » à horizon 5 ans</strong>.</span>
+                                </li>
+                            </ul>
+                        </div>
+
+                        <div class="lg:col-span-5 bg-espoir-50 rounded-3xl p-6 sm:p-7 border border-espoir-600/20 space-y-4">
+                            <div class="w-12 h-12 rounded-2xl bg-espoir-600 text-white flex items-center justify-center">
+                                <i data-lucide="laptop" class="w-6 h-6"></i>
+                            </div>
+                            <h4 class="font-serif text-xl font-bold text-lagune-900">Programme « 1 enfant, 1 ordinateur »</h4>
+                            <p class="text-sm text-lagune-900/75 leading-relaxed">
+                                À horizon 5 ans, DIANGO ambitionne d’équiper les élèves de la zone et d’organiser des interventions régulières de spécialistes du numérique pour réduire durablement la fracture technologique en milieu rural.
+                            </p>
+                        </div>
+                    </div>
+                </article>
+            </div>
+        </section>
+
+        <!-- ==================== 7. VISION STRATÉGIQUE À 5 ANS ==================== -->
+        <section id="vision-5ans" class="py-20 bg-white border-y border-sable-200">
+            <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+                <div class="max-w-3xl mx-auto text-center space-y-4 mb-12">
+                    <span class="text-xs font-bold uppercase tracking-widest text-lagune-600">Feuille de Route</span>
+                    <h2 class="font-serif text-3xl sm:text-4xl font-bold text-lagune-900">
+                        Vision Stratégique à 5 Ans
+                    </h2>
+                    <p class="text-sm sm:text-base text-lagune-900/75">
+                        L’éducation est notre point d’entrée prioritaire au sein d’une vision sociale structurée sur trois horizons complémentaires.
+                    </p>
+                </div>
+
+                <div class="overflow-x-auto rounded-3xl border border-sable-200 shadow-sm">
+                    <table class="w-full text-left border-collapse min-w-[640px]">
+                        <thead>
+                            <tr class="bg-lagune-600 text-white text-sm">
+                                <th class="py-4 px-6 font-semibold">Horizon</th>
+                                <th class="py-4 px-6 font-semibold">Axe Prioritaire</th>
+                                <th class="py-4 px-6 font-semibold">Objectifs Clés</th>
+                            </tr>
+                        </thead>
+                        <tbody class="divide-y divide-sable-200 bg-sable-50/50 text-sm">
+                            <tr class="bg-white">
+                                <td class="py-5 px-6 font-bold text-lagune-600 whitespace-nowrap">Années 1 – 2</td>
+                                <td class="py-5 px-6">
+                                    <span class="inline-flex items-center gap-1.5 font-serif font-bold text-lagune-900">
+                                        <i data-lucide="graduation-cap" class="w-4 h-4 text-lagune-600"></i> Éducation
+                                    </span>
+                                </td>
+                                <td class="py-5 px-6 text-lagune-900/75 leading-relaxed">
+                                    Recensement local, continuité primaire-secondaire, bus de ramassage scolaire pilote pour tous, campagnes de dialogue communautaire face aux attentes sociales et responsabilités familiales anticipées, lancement du programme d’inclusion numérique.
+                                </td>
+                            </tr>
+                            <tr>
+                                <td class="py-5 px-6 font-bold text-ocre-500 whitespace-nowrap">Années 3 – 4</td>
+                                <td class="py-5 px-6">
+                                    <span class="inline-flex items-center gap-1.5 font-serif font-bold text-lagune-900">
+                                        <i data-lucide="heart-pulse" class="w-4 h-4 text-ocre-500"></i> Santé
+                                    </span>
+                                </td>
+                                <td class="py-5 px-6 text-lagune-900/75 leading-relaxed">
+                                    Hygiène scolaire, sensibilisation à la santé des adolescents et des jeunes filles, appui médical de base et accompagnement renforcé des enfants vivant en situation de handicap.
+                                </td>
+                            </tr>
+                            <tr class="bg-white">
+                                <td class="py-5 px-6 font-bold text-espoir-600 whitespace-nowrap">Années 4 – 5</td>
+                                <td class="py-5 px-6">
+                                    <span class="inline-flex items-center gap-1.5 font-serif font-bold text-lagune-900">
+                                        <i data-lucide="leaf" class="w-4 h-4 text-espoir-600"></i> Environnement
+                                    </span>
+                                </td>
+                                <td class="py-5 px-6 text-lagune-900/75 leading-relaxed">
+                                    Écocitoyenneté dans les écoles de Galdamel Abdou, généralisation de l’énergie solaire pour l’étude et projets de résilience climatique locale.
+                                </td>
+                            </tr>
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </section>
+
+        <!-- ==================== 8. GOUVERNANCE & ORGANISATION INTERNE ==================== -->
+        <section id="gouvernance" class="py-20 bg-sable-50">
+            <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+                <div class="max-w-3xl mx-auto text-center space-y-4 mb-14">
+                    <span class="text-xs font-bold uppercase tracking-widest text-ocre-500">Transparence & Crédibilité</span>
+                    <h2 class="font-serif text-3xl sm:text-4xl font-bold text-lagune-900">
+                        Gouvernance & Organisation Interne
+                    </h2>
+                    <p class="text-sm sm:text-base text-lagune-900/75">
+                        Six rôles clairement définis pour garantir une gestion rigoureuse, transparente et crédible auprès de nos partenaires et bailleurs de fonds.
+                    </p>
+                </div>
+
+                <div class="grid sm:grid-cols-2 lg:grid-cols-3 gap-5">
+                    <div class="bg-white rounded-2xl p-6 border border-sable-200 shadow-sm">
+                        <h3 class="font-serif text-lg font-bold text-lagune-900 mb-1.5">Président(e)</h3>
+                        <p class="text-sm text-lagune-900/70">Représentation légale, vision stratégique, relations institutionnelles et recherche de partenariats.</p>
+                    </div>
+                    <div class="bg-white rounded-2xl p-6 border border-sable-200 shadow-sm">
+                        <h3 class="font-serif text-lg font-bold text-lagune-900 mb-1.5">Vice-Président(e)</h3>
+                        <p class="text-sm text-lagune-900/70">Appui au pilotage stratégique, suppléance et coordination des volets sociaux et communautaires.</p>
+                    </div>
+                    <div class="bg-white rounded-2xl p-6 border border-sable-200 shadow-sm">
+                        <h3 class="font-serif text-lg font-bold text-lagune-900 mb-1.5">Secrétaire Général(e)</h3>
+                        <p class="text-sm text-lagune-900/70">Administration, récépissé légal, comptes rendus, suivi des données terrain et reporting.</p>
+                    </div>
+                    <div class="bg-white rounded-2xl p-6 border border-sable-200 shadow-sm">
+                        <h3 class="font-serif text-lg font-bold text-lagune-900 mb-1.5">Trésorier(ère)</h3>
+                        <p class="text-sm text-lagune-900/70">Gestion financière transparente, tenue des comptes, budgets prévisionnels et justificatifs bailleurs.</p>
+                    </div>
+                    <div class="bg-white rounded-2xl p-6 border border-sable-200 shadow-sm">
+                        <h3 class="font-serif text-lg font-bold text-lagune-900 mb-1.5">Chargé(e) de Communication</h3>
+                        <p class="text-sm text-lagune-900/70">Visibilité, site web, réseaux sociaux, plaidoyer et mobilisation des donateurs et modèles de réussite.</p>
+                    </div>
+                    <div class="bg-white rounded-2xl p-6 border border-sable-200 shadow-sm">
+                        <h3 class="font-serif text-lg font-bold text-lagune-900 mb-1.5">Trésorier(ère) Adjoint(e)</h3>
+                        <p class="text-sm text-lagune-900/70">Appui à la gestion financière et comptable, suppléance du Trésorier(ère), suivi des cotisations, des dons et des pièces justificatives.</p>
+                    </div>
+                </div>
+
+                <!-- Engagement de transparence & suivi des dons -->
+                <div class="mt-10 bg-white rounded-3xl p-6 sm:p-8 lg:p-10 border border-sable-200 border-l-4 border-l-lagune-600 shadow-sm space-y-6">
+                    <div class="flex flex-col sm:flex-row sm:items-start gap-5">
+                        <div class="w-12 h-12 rounded-2xl bg-lagune-50 text-lagune-600 flex items-center justify-center shrink-0">
+                            <i data-lucide="shield-check" class="w-6 h-6"></i>
+                        </div>
+                        <div class="space-y-2.5">
+                            <span class="text-xs font-bold uppercase tracking-widest text-ocre-500">Redevabilité envers nos donateurs</span>
+                            <h3 class="font-serif text-2xl font-bold text-lagune-900">
+                                Engagement de transparence &amp; suivi des dons
+                            </h3>
+                            <p class="text-sm sm:text-base text-lagune-900/75 leading-relaxed">
+                                Parce que votre confiance est notre ressource la plus précieuse, <strong>DIANGO</strong> s’engage à rendre des comptes avec rigueur et régularité. Chaque mois, un <strong>Bulletin mensuel des activités</strong> et un <strong>Rapport financier mensuel détaillé</strong> sont systématiquement transmis à l’ensemble des donateurs, partenaires et membres de l’association. Chaque franc ou euro confié est tracé, justifié par des pièces comptables vérifiables et strictement affecté à la mission choisie sur le terrain à <strong>Galdamel Abdou (Commune de Thieppe)</strong>.
+                            </p>
+                        </div>
+                    </div>
+
+                    <div class="grid md:grid-cols-3 gap-4 pt-2">
+                        <div class="bg-sable-50 rounded-2xl p-5 border border-sable-200 space-y-1.5">
+                            <div class="flex items-center gap-2 text-lagune-600 font-semibold text-sm">
+                                <i data-lucide="file-text" class="w-4 h-4 shrink-0"></i>
+                                <span>Bulletin mensuel des activités</span>
+                            </div>
+                            <p class="text-xs text-lagune-900/70 leading-relaxed">
+                                Suivi concret des actions menées sur le terrain (transport scolaire, sensibilisation, inclusion numérique).
+                            </p>
+                        </div>
+
+                        <div class="bg-sable-50 rounded-2xl p-5 border border-sable-200 space-y-1.5">
+                            <div class="flex items-center gap-2 text-lagune-600 font-semibold text-sm">
+                                <i data-lucide="receipt" class="w-4 h-4 shrink-0"></i>
+                                <span>Rapport financier mensuel</span>
+                            </div>
+                            <p class="text-xs text-lagune-900/70 leading-relaxed">
+                                Synthèse claire des recettes, des dépenses et des justificatifs comptables.
+                            </p>
+                        </div>
+
+                        <div class="bg-sable-50 rounded-2xl p-5 border border-sable-200 space-y-1.5">
+                            <div class="flex items-center gap-2 text-espoir-600 font-semibold text-sm">
+                                <i data-lucide="lock" class="w-4 h-4 shrink-0"></i>
+                                <span>Traçabilité intégrale des dons</span>
+                            </div>
+                            <p class="text-xs text-lagune-900/70 leading-relaxed">
+                                Respect strict de l’affectation choisie et contrôle par double signature bancaire.
+                            </p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- ==================== 9. ESPACE DE DON INTERACTIF ==================== -->
+        <section id="don" class="py-20 lg:py-28 bg-lagune-600 text-white relative overflow-hidden">
+            <div class="absolute top-0 right-0 w-96 h-96 bg-lagune-500/40 rounded-full blur-3xl pointer-events-none"></div>
+            <div class="absolute bottom-0 left-0 w-96 h-96 bg-ocre-500/20 rounded-full blur-3xl pointer-events-none"></div>
+
+            <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 relative">
+                <div class="grid lg:grid-cols-12 gap-12 lg:gap-16 items-start">
+                    <div class="lg:col-span-5 space-y-6">
+                        <span class="inline-flex items-center gap-2 text-xs font-bold uppercase tracking-widest text-sable-200">
+                            <i data-lucide="shield-check" class="w-4 h-4"></i>
+                            Espace Bailleurs & Donateurs
+                        </span>
+                        <h2 class="font-serif text-3xl sm:text-4xl font-bold leading-tight">
+                            Soutenez concrètement l’avenir à Galdamel Abdou.
+                        </h2>
+                        <p class="text-white/85 leading-relaxed">
+                            Chaque contribution est affectée aux actions prioritaires de DIANGO pour tous les enfants et adolescents, les jeunes filles et les enfants vivant en situation de handicap.
+                        </p>
+
+                        <div class="space-y-4 pt-2">
+                            <div class="flex items-start gap-4 bg-white/10 rounded-2xl p-4">
+                                <span class="font-bold text-sable-200">01</span>
+                                <div>
+                                    <p class="font-semibold">5 000 FCFA (~8 €)</p>
+                                    <p class="text-xs text-white/75">Fournitures scolaires essentielles et appui inclusif pour un élève.</p>
+                                </div>
+                            </div>
+                            <div class="flex items-start gap-4 bg-white/10 rounded-2xl p-4">
+                                <span class="font-bold text-sable-200">02</span>
+                                <div>
+                                    <p class="font-semibold">15 000 FCFA (~23 €)</p>
+                                    <p class="text-xs text-white/75">Participation au bus de ramassage scolaire (&gt; 14 km) et aux ateliers communautaires.</p>
+                                </div>
+                            </div>
+                            <div class="flex items-start gap-4 bg-white/10 rounded-2xl p-4">
+                                <span class="font-bold text-sable-200">03</span>
+                                <div>
+                                    <p class="font-semibold">50 000 FCFA (~76 €)</p>
+                                    <p class="text-xs text-white/75">Contribution au programme « 1 enfant, 1 ordinateur » et aux bourses inclusives.</p>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Module de don -->
+                    <div class="lg:col-span-7">
+                        <div class="bg-white text-lagune-900 rounded-[2rem] p-6 sm:p-8 shadow-2xl">
+                            <form id="donation-form" class="space-y-6">
+                                <!-- Toggle Ponctuel / Mensuel -->
+                                <div class="bg-sable-100 p-1.5 rounded-2xl grid grid-cols-2 gap-1.5">
+                                    <button type="button" data-freq="ponctuel" class="freq-tab tab-active py-2.5 px-4 rounded-xl text-sm font-semibold transition-all">
+                                        Don ponctuel
+                                    </button>
+                                    <button type="button" data-freq="mensuel" class="freq-tab py-2.5 px-4 rounded-xl text-sm font-semibold text-lagune-900/70 hover:text-lagune-900 transition-all">
+                                        Don mensuel
+                                    </button>
+                                </div>
+
+                                <!-- Montants -->
+                                <div>
+                                    <label class="block text-xs font-bold uppercase tracking-wider text-lagune-900/60 mb-3">
+                                        Montant du don (FCFA / équivalent €)
+                                    </label>
+                                    <div class="grid grid-cols-3 gap-3">
+                                        <button type="button" data-fcfa="5000" class="amount-btn border-2 border-sable-200 hover:border-lagune-600 rounded-2xl p-3 text-center transition-all">
+                                            <span class="block font-bold text-sm sm:text-base">5 000 FCFA</span>
+                                            <span class="block text-xs opacity-70">~ 8 €</span>
+                                        </button>
+                                        <button type="button" data-fcfa="15000" class="amount-btn donation-btn-active border-2 border-sable-200 rounded-2xl p-3 text-center transition-all">
+                                            <span class="block font-bold text-sm sm:text-base">15 000 FCFA</span>
+                                            <span class="block text-xs opacity-80">~ 23 €</span>
+                                        </button>
+                                        <button type="button" data-fcfa="50000" class="amount-btn border-2 border-sable-200 hover:border-lagune-600 rounded-2xl p-3 text-center transition-all">
+                                            <span class="block font-bold text-sm sm:text-base">50 000 FCFA</span>
+                                            <span class="block text-xs opacity-70">~ 76 €</span>
+                                        </button>
+                                    </div>
+                                    <div class="mt-3 relative">
+                                        <input type="number" id="custom-amount" min="500" placeholder="Autre montant libre en FCFA" class="w-full rounded-xl border border-sable-200 bg-sable-50 px-4 py-3 text-sm font-medium focus:outline-none focus:ring-2 focus:ring-lagune-600">
+                                        <span id="live-eur-badge" class="absolute right-4 top-1/2 -translate-y-1/2 text-xs font-bold text-lagune-600">~ 23 €</span>
+                                    </div>
+                                </div>
+
+                                <!-- Affectation -->
+                                <div>
+                                    <label for="donation-purpose" class="block text-xs font-bold uppercase tracking-wider text-lagune-900/60 mb-2">
+                                        Affectation du don
+                                    </label>
+                                    <select id="donation-purpose" class="w-full rounded-xl border border-sable-200 bg-sable-50 px-4 py-3 text-sm font-medium text-lagune-900 focus:outline-none focus:ring-2 focus:ring-lagune-600">
+                                        <option value="Transport scolaire / Bus">Transport scolaire / Bus (&gt; 14 km)</option>
+                                        <option value="Programme 1 enfant 1 ordinateur">Programme « 1 enfant, 1 ordinateur »</option>
+                                        <option value="Inclusion handicap & fournitures">Inclusion handicap & fournitures</option>
+                                        <option value="Fonds général DIANGO">Fonds général DIANGO</option>
+                                    </select>
+                                </div>
+
+                                <!-- Modes de paiement -->
+                                <div>
+                                    <label class="block text-xs font-bold uppercase tracking-wider text-lagune-900/60 mb-3">
+                                        Mode de paiement
+                                    </label>
+                                    <div class="grid grid-cols-3 gap-2.5">
+                                        <button type="button" data-method="Wave" class="payment-btn payment-active border-2 border-sable-200 rounded-xl p-3 text-center transition-all">
+                                            <span class="block text-xs font-bold text-lagune-600">Wave</span>
+                                            <span class="block text-[10px] text-lagune-900/60">Sénégal</span>
+                                        </button>
+                                        <button type="button" data-method="Orange Money" class="payment-btn border-2 border-sable-200 rounded-xl p-3 text-center transition-all">
+                                            <span class="block text-xs font-bold text-ocre-500">Orange Money</span>
+                                            <span class="block text-[10px] text-lagune-900/60">Sénégal</span>
+                                        </button>
+                                        <button type="button" data-method="Carte bancaire / Virement" class="payment-btn border-2 border-sable-200 rounded-xl p-3 text-center transition-all">
+                                            <span class="block text-xs font-bold text-lagune-900">Carte / Virement</span>
+                                            <span class="block text-[10px] text-lagune-900/60">International</span>
+                                        </button>
+                                    </div>
+                                </div>
+
+                                <button type="submit" class="w-full bg-ocre-500 hover:bg-ocre-600 text-white font-bold py-4 px-6 rounded-2xl shadow-lg shadow-ocre-500/20 flex items-center justify-center gap-2 transition-all">
+                                    <span>Valider mon don de <strong id="btn-amount-display">15 000 FCFA</strong></span>
+                                    <i data-lucide="arrow-right" class="w-5 h-5"></i>
+                                </button>
+                            </form>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- ==================== 10. CONTACT & PARTENARIAT ==================== -->
+        <section id="contact" class="py-20 bg-sable-100 border-t border-sable-200">
+            <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+                <div class="grid lg:grid-cols-12 gap-12">
+                    <div class="lg:col-span-5 space-y-6">
+                        <span class="text-xs font-bold uppercase tracking-widest text-ocre-500">Partenaires & Bailleurs</span>
+                        <h2 class="font-serif text-3xl sm:text-4xl font-bold text-lagune-900">
+                            Contactez l’équipe DIANGO
+                        </h2>
+                        <p class="text-lagune-900/75 leading-relaxed">
+                            Pour tout partenariat institutionnel, demande de dossier de subvention ou engagement bénévole à Galdamel Abdou, écrivez-nous directement.
+                        </p>
+
+                        <div class="space-y-4 pt-2">
+                            <div class="flex items-start gap-4">
+                                <div class="w-11 h-11 rounded-2xl bg-white border border-sable-200 flex items-center justify-center text-ocre-500 shrink-0">
+                                    <i data-lucide="map-pin" class="w-5 h-5"></i>
+                                </div>
+                                <div>
+                                    <p class="text-xs font-semibold text-lagune-900/55 uppercase">Adresse officielle</p>
+                                    <p class="text-sm font-bold text-lagune-900">Galdamel Abdou — Commune de Thieppe, Gandiol, Saint-Louis, Sénégal</p>
+                                </div>
+                            </div>
+                            <div class="flex items-start gap-4">
+                                <div class="w-11 h-11 rounded-2xl bg-white border border-sable-200 flex items-center justify-center text-lagune-600 shrink-0">
+                                    <i data-lucide="mail" class="w-5 h-5"></i>
+                                </div>
+                                <div>
+                                    <p class="text-xs font-semibold text-lagune-900/55 uppercase">Email officiel</p>
+                                    <a href="mailto:diangosenegal@gmail.com" class="text-sm font-bold text-lagune-900 hover:text-ocre-500 transition-colors">diangosenegal@gmail.com</a>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="lg:col-span-7">
+                        <form id="contact-form" class="bg-white rounded-3xl p-6 sm:p-8 border border-sable-200 shadow-sm space-y-5">
+                            <div class="grid sm:grid-cols-2 gap-5">
+                                <div>
+                                    <label for="contact-name" class="block text-xs font-bold text-lagune-900/70 mb-1.5">Nom / Organisation</label>
+                                    <input type="text" id="contact-name" required placeholder="Ex: Fondation / Partenaire" class="w-full rounded-xl border border-sable-200 bg-sable-50 px-4 py-3 text-sm focus:outline-none focus:ring-2 focus:ring-lagune-600">
+                                </div>
+                                <div>
+                                    <label for="contact-email" class="block text-xs font-bold text-lagune-900/70 mb-1.5">Adresse email</label>
+                                    <input type="email" id="contact-email" required placeholder="nom@organisation.org" class="w-full rounded-xl border border-sable-200 bg-sable-50 px-4 py-3 text-sm focus:outline-none focus:ring-2 focus:ring-lagune-600">
+                                </div>
+                            </div>
+                            <div>
+                                <label for="contact-subject" class="block text-xs font-bold text-lagune-900/70 mb-1.5">Objet</label>
+                                <select id="contact-subject" class="w-full rounded-xl border border-sable-200 bg-sable-50 px-4 py-3 text-sm focus:outline-none focus:ring-2 focus:ring-lagune-600">
+                                    <option value="Partenariat / Financement">Demande de partenariat / Financement</option>
+                                    <option value="Bénévolat">Bénévolat & appui technique</option>
+                                    <option value="Informations">Demande d’informations générales</option>
+                                </select>
+                            </div>
+                            <div>
+                                <label for="contact-message" class="block text-xs font-bold text-lagune-900/70 mb-1.5">Votre message</label>
+                                <textarea id="contact-message" rows="4" required placeholder="Décrivez votre souhait d’accompagnement..." class="w-full rounded-xl border border-sable-200 bg-sable-50 px-4 py-3 text-sm focus:outline-none focus:ring-2 focus:ring-lagune-600 resize-none"></textarea>
+                            </div>
+                            <button type="submit" class="inline-flex items-center justify-center gap-2 bg-lagune-600 hover:bg-lagune-700 text-white font-semibold px-8 py-3.5 rounded-full transition-colors">
+                                <i data-lucide="send" class="w-4 h-4"></i>
+                                Envoyer le message
+                            </button>
+                            <div id="contact-feedback" class="hidden p-4 rounded-xl bg-espoir-50 border border-espoir-600/20 text-espoir-700 text-sm font-medium">
+                                Merci ! Votre message a bien été enregistré pour l’équipe DIANGO à Galdamel Abdou.
+                            </div>
+                        </form>
+                    </div>
+                </div>
+            </div>
+        </section>
+    </main>
+
+    <!-- ==================== FOOTER ==================== -->
+    <footer class="bg-lagune-900 text-white/80 py-10">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 flex flex-col sm:flex-row items-center justify-between gap-4 text-sm">
+            <div class="flex items-center gap-4">
+                <div class="relative w-14 h-14 shrink-0">
+                    <img src="logo-diango.jpg" alt="Logo DIANGO" class="w-14 h-14 rounded-full object-cover border-2 border-[#EFE5D5]/30 shadow-sm" onerror="this.classList.add('hidden'); this.nextElementSibling.classList.remove('hidden'); this.nextElementSibling.classList.add('flex');">
+                    <div class="hidden w-14 h-14 rounded-full bg-white/10 border-2 border-[#EFE5D5]/30 items-center justify-center text-white">
+                        <i data-lucide="book-open" class="w-6 h-6"></i>
+                    </div>
+                </div>
+                <div>
+                    <span class="font-serif font-bold text-white text-lg block leading-tight">DIANGO « Demain »</span>
+                    <span class="text-white/65 text-xs">Galdamel Abdou, Commune de Thieppe, Saint-Louis, Sénégal</span>
+                </div>
+            </div>
+            <p class="text-white/55 text-xs">© 2026 DIANGO. Tous droits réservés.</p>
+        </div>
+    </footer>
+
+    <!-- ==================== MODAL CONFIRMATION DE DON ==================== -->
+    <div id="donation-modal" class="fixed inset-0 z-[100] hidden items-center justify-center p-4 bg-lagune-900/70 backdrop-blur-sm">
+        <div class="bg-white rounded-3xl max-w-md w-full p-6 sm:p-8 shadow-2xl text-center space-y-5">
+            <div class="w-16 h-16 rounded-full bg-espoir-50 text-espoir-600 flex items-center justify-center mx-auto">
+                <i data-lucide="check-circle-2" class="w-9 h-9"></i>
+            </div>
+            <h3 class="font-serif text-2xl font-bold text-lagune-900">Merci pour votre soutien à DIANGO !</h3>
+            <p class="text-sm text-lagune-900/75 leading-relaxed" id="modal-summary-text"></p>
+            <div class="bg-sable-50 rounded-2xl p-4 text-xs text-lagune-900/75 text-left space-y-1.5 border border-sable-200">
+                <p><strong class="text-lagune-900">Mode de paiement :</strong> <span id="modal-method"></span></p>
+                <p><strong class="text-lagune-900">Affectation :</strong> <span id="modal-purpose"></span></p>
+                <p><strong class="text-lagune-900">Association :</strong> DIANGO (Demain) — Galdamel Abdou</p>
+            </div>
+            <button type="button" id="close-modal-btn" class="w-full bg-lagune-600 hover:bg-lagune-700 text-white font-semibold py-3.5 rounded-full transition-colors">
+                Fermer
+            </button>
+        </div>
+    </div>
+
+    <!-- Leaflet.js Library -->
+    <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js" crossorigin=""></script>
+
+    <!-- ==================== SCRIPTS INTERACTIFS ==================== -->
+    <script>
+        lucide.createIcons();
+
+        // 1. Menu mobile
+        const mobileMenuBtn = document.getElementById('mobile-menu-btn');
+        const mobileMenu = document.getElementById('mobile-menu');
+        mobileMenuBtn.addEventListener('click', () => mobileMenu.classList.toggle('hidden'));
+        document.querySelectorAll('.mobile-link').forEach(link => {
+            link.addEventListener('click', () => mobileMenu.classList.add('hidden'));
+        });
+
+        // 2. Carte Interactive Leaflet.js (OpenStreetMap + Satellite Esri)
+        window.addEventListener('load', () => {
+            try {
+                const map = L.map('diango-map', {
+                    scrollWheelZoom: false
+                }).setView([14.4974, -14.4524], 6);
+
+                const osmLayer = L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png', {
+                    attribution: '&copy; OpenStreetMap contributors',
+                    maxZoom: 18
+                });
+
+                const satelliteLayer = L.tileLayer('https://server.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/tile/{z}/{y}/{x}', {
+                    attribution: 'Tiles &copy; Esri',
+                    maxZoom: 18
+                });
+
+                osmLayer.addTo(map);
+                let isSatellite = false;
+
+                // Repère Dakar
+                L.circleMarker([14.7167, -17.4677], {
+                    radius: 6,
+                    fillColor: '#0B4F6C',
+                    color: '#ffffff',
+                    weight: 2,
+                    fillOpacity: 0.9
+                }).addTo(map).bindPopup('<strong>Dakar</strong><br>Capitale du Sénégal');
+
+                // Repère Saint-Louis
+                L.circleMarker([16.0179, -16.4896], {
+                    radius: 6,
+                    fillColor: '#146C94',
+                    color: '#ffffff',
+                    weight: 2,
+                    fillOpacity: 0.9
+                }).addTo(map).bindPopup('<strong>Saint-Louis</strong><br>Chef-lieu régional');
+
+                // Marqueur pulsant personnalisé pour Galdamel Abdou / Gandiol
+                const diangoIcon = L.divIcon({
+                    className: '',
+                    html: '<div class="custom-pulse-marker"><div class="ring"></div><div class="dot"></div></div>',
+                    iconSize: [22, 22],
+                    iconAnchor: [11, 11],
+                    popupAnchor: [0, -12]
+                });
+
+                const galdamelMarker = L.marker([15.86, -16.50], { icon: diangoIcon }).addTo(map);
+                galdamelMarker.bindPopup(`
+                    <div style="font-family: 'Plus Jakarta Sans', sans-serif; min-width: 190px;">
+                        <strong style="color:#0B4F6C; font-size:14px;">DIANGO — Galdamel Abdou</strong><br>
+                        <span style="font-size:12px; color:#555;">Commune de Thieppe<br>Zone de Gandiol • Saint-Louis</span>
+                    </div>
+                `);
+
+                // Boutons de navigation carte
+                const btnSenegal = document.getElementById('btn-view-senegal');
+                const btnGandiol = document.getElementById('btn-view-gandiol');
+                const btnSatellite = document.getElementById('btn-toggle-satellite');
+
+                btnSenegal.addEventListener('click', () => {
+                    map.flyTo([14.4974, -14.4524], 6, { duration: 1.1 });
+                    btnSenegal.classList.add('map-btn-active');
+                    btnGandiol.classList.remove('map-btn-active');
+                });
+
+                btnGandiol.addEventListener('click', () => {
+                    map.flyTo([15.86, -16.50], 11, { duration: 1.3 });
+                    setTimeout(() => galdamelMarker.openPopup(), 900);
+                    btnGandiol.classList.add('map-btn-active');
+                    btnSenegal.classList.remove('map-btn-active');
+                });
+
+                btnSatellite.addEventListener('click', () => {
+                    if (isSatellite) {
+                        map.removeLayer(satelliteLayer);
+                        osmLayer.addTo(map);
+                        btnSatellite.querySelector('span').textContent = 'Vue Satellite';
+                        btnSatellite.classList.remove('map-btn-active');
+                    } else {
+                        map.removeLayer(osmLayer);
+                        satelliteLayer.addTo(map);
+                        btnSatellite.querySelector('span').textContent = 'Vue Carte';
+                        btnSatellite.classList.add('map-btn-active');
+                    }
+                    isSatellite = !isSatellite;
+                });
+            } catch (err) {
+                console.error('Erreur de chargement de la carte Leaflet:', err);
+            }
+        });
+
+        // 3. Module de don interactif
+        let selectedFrequency = 'ponctuel';
+        let selectedAmountFCFA = 15000;
+        let selectedPaymentMethod = 'Wave';
+
+        const freqTabs = document.querySelectorAll('.freq-tab');
+        const amountBtns = document.querySelectorAll('.amount-btn');
+        const customAmountInput = document.getElementById('custom-amount');
+        const liveEurBadge = document.getElementById('live-eur-badge');
+        const paymentBtns = document.querySelectorAll('.payment-btn');
+        const btnAmountDisplay = document.getElementById('btn-amount-display');
+        const donationForm = document.getElementById('donation-form');
+        const donationModal = document.getElementById('donation-modal');
+        const closeModalBtn = document.getElementById('close-modal-btn');
+
+        function formatFCFA(amount) {
+            return Number(amount).toLocaleString('fr-FR') + ' FCFA';
+        }
+
+        function updateUI() {
+            const eur = Math.round(selectedAmountFCFA / 655.957);
+            const freqSuffix = selectedFrequency === 'mensuel' ? ' / mois' : '';
+            btnAmountDisplay.textContent = formatFCFA(selectedAmountFCFA) + freqSuffix;
+            liveEurBadge.textContent = `~ ${eur} €`;
+        }
+
+        freqTabs.forEach(tab => {
+            tab.addEventListener('click', () => {
+                freqTabs.forEach(t => { t.classList.remove('tab-active'); t.classList.add('text-lagune-900/70'); });
+                tab.classList.add('tab-active');
+                tab.classList.remove('text-lagune-900/70');
+                selectedFrequency = tab.dataset.freq;
+                updateUI();
+            });
+        });
+
+        amountBtns.forEach(btn => {
+            btn.addEventListener('click', () => {
+                amountBtns.forEach(b => b.classList.remove('donation-btn-active'));
+                btn.classList.add('donation-btn-active');
+                selectedAmountFCFA = parseInt(btn.dataset.fcfa, 10);
+                customAmountInput.value = '';
+                updateUI();
+            });
+        });
+
+        customAmountInput.addEventListener('input', (e) => {
+            const val = parseInt(e.target.value, 10);
+            if (!isNaN(val) && val > 0) {
+                amountBtns.forEach(b => b.classList.remove('donation-btn-active'));
+                selectedAmountFCFA = val;
+                updateUI();
+            }
+        });
+
+        paymentBtns.forEach(btn => {
+            btn.addEventListener('click', () => {
+                paymentBtns.forEach(b => b.classList.remove('payment-active'));
+                btn.classList.add('payment-active');
+                selectedPaymentMethod = btn.dataset.method;
+            });
+        });
+
+        donationForm.addEventListener('submit', (e) => {
+            e.preventDefault();
+            const purpose = document.getElementById('donation-purpose').value;
+            const eur = Math.round(selectedAmountFCFA / 655.957);
+            const freqText = selectedFrequency === 'mensuel' ? 'mensuel' : 'ponctuel';
+
+            document.getElementById('modal-summary-text').textContent =
+                `Votre intention de don ${freqText} de ${formatFCFA(selectedAmountFCFA)} (environ ${eur} €) a bien été enregistrée pour l’association DIANGO (Demain) à Galdamel Abdou.`;
+            document.getElementById('modal-method').textContent = selectedPaymentMethod;
+            document.getElementById('modal-purpose').textContent = purpose;
+
+            donationModal.classList.remove('hidden');
+            donationModal.classList.add('flex');
+        });
+
+        closeModalBtn.addEventListener('click', () => {
+            donationModal.classList.add('hidden');
+            donationModal.classList.remove('flex');
+        });
+
+        donationModal.addEventListener('click', (e) => {
+            if (e.target === donationModal) {
+                donationModal.classList.add('hidden');
+                donationModal.classList.remove('flex');
+            }
+        });
+
+        // 4. Formulaire de contact
+        const contactForm = document.getElementById('contact-form');
+        const contactFeedback = document.getElementById('contact-feedback');
+        contactForm.addEventListener('submit', (e) => {
+            e.preventDefault();
+            contactFeedback.classList.remove('hidden');
+            contactForm.reset();
+            setTimeout(() => contactFeedback.classList.add('hidden'), 6000);
+        });
+    </script>
+</body>
+</html>
